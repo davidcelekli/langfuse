@@ -12,18 +12,14 @@ import {
   type OperationNode,
   type SqlBool,
 } from "kysely";
-import {
-  ArrayIndexNode,
-  MetadataPrefilterNode,
-  asOperationNode,
-  type MetadataPrefilterTarget,
-} from "../nodes";
+import { MetadataPrefilterNode, type MetadataPrefilterTarget } from "../nodes";
 import { FTS_HAS_ALL_TOKENS_MAX_SEARCH_TOKENS } from "../../utils/searchText";
 import { escapeSqlLikePattern } from "../../utils/sqlLike";
 import { QueryCompileError } from "../errors";
 import {
   type OperationNodeSource,
   toNode,
+  indexNode,
   subscript,
   type ChExpression,
   functionCall,
@@ -81,15 +77,7 @@ export function firstMetadataValue(
   key: Expression<string>,
 ): ChExpression<string> {
   assertMetadataColumns("firstMetadataValue", names, values);
-  return new ExpressionWrapper(
-    asOperationNode(
-      ArrayIndexNode.create(
-        values.toOperationNode(),
-        indexOf(names, key).toOperationNode(),
-        true,
-      ),
-    ),
-  );
+  return indexNode(values, indexOf(names, key), true);
 }
 
 /**
